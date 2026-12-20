@@ -2,9 +2,13 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Exports\ObatExport;
 use App\Http\Controllers\Controller;
 use App\Models\Obat;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
 
 class ObatController extends Controller
 {
@@ -88,5 +92,28 @@ public function update(Request $request, string $id)
             ->route('obat.index')
             ->with('message', 'Data Obat berhasil di Hapus')
             ->with('type', 'success');
+    }
+
+    /**
+     * Mengekspor seluruh data obat (termasuk stok & harga) ke file Excel (.xlsx).
+     */
+    public function exportExcel()
+    {
+        $filename = 'data-obat-' . now()->format('Y-m-d') . '.xlsx';
+        return Excel::download(new ObatExport, $filename);
+    }
+
+    /**
+     * Mengekspor seluruh data obat (termasuk stok & harga) ke file PDF (A4 portrait).
+     */
+    public function exportPdf()
+    {
+        $obats = Obat::orderBy('nama_obat')->get();
+        $tanggalCetak = Carbon::now()->locale('id')->translatedFormat('d F Y H:i') . ' WIB';
+
+        $pdf = Pdf::loadView('admin.export.obat-pdf', compact('obats', 'tanggalCetak'))
+            ->setPaper('a4', 'portrait');
+
+        return $pdf->download('data-obat-' . now()->format('Y-m-d') . '.pdf');
     }
 }

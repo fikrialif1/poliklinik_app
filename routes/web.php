@@ -33,8 +33,18 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     })->name('admin.dashboard');
 
     Route::resource('polis', AdminPoliController::class);
+
+    // Export data khusus Admin (didaftarkan sebelum resource agar tidak bentrok dengan parameter {id})
+    Route::get('dokter/export/excel', [DokterController::class, 'exportExcel'])->name('admin.dokter.export.excel');
+    Route::get('dokter/export/pdf', [DokterController::class, 'exportPdf'])->name('admin.dokter.export.pdf');
     Route::resource('dokter', DokterController::class);
+
+    Route::get('pasien/export/excel', [PasienController::class, 'exportExcel'])->name('admin.pasien.export.excel');
+    Route::get('pasien/export/pdf', [PasienController::class, 'exportPdf'])->name('admin.pasien.export.pdf');
     Route::resource('pasien', PasienController::class);
+
+    Route::get('obat/export/excel', [ObatController::class, 'exportExcel'])->name('admin.obat.export.excel');
+    Route::get('obat/export/pdf', [ObatController::class, 'exportPdf'])->name('admin.obat.export.pdf');
     Route::resource('obat', ObatController::class);
 });
 

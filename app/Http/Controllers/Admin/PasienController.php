@@ -2,10 +2,14 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Exports\PasienExport;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Maatwebsite\Excel\Facades\Excel;
 
 class PasienController extends Controller
 {
@@ -87,5 +91,28 @@ class PasienController extends Controller
             ->route('pasien.index')
             ->with('message', 'Data Pasien berhasil dihapus')
             ->with('type', 'success');
+    }
+
+    /**
+     * Mengekspor seluruh data pasien ke file Excel (.xlsx).
+     */
+    public function exportExcel()
+    {
+        $filename = 'data-pasien-' . now()->format('Y-m-d') . '.xlsx';
+        return Excel::download(new PasienExport, $filename);
+    }
+
+    /**
+     * Mengekspor seluruh data pasien ke file PDF (A4 landscape).
+     */
+    public function exportPdf()
+    {
+        $pasiens = User::where('role', 'pasien')->orderBy('nama')->get();
+        $tanggalCetak = Carbon::now()->locale('id')->translatedFormat('d F Y H:i') . ' WIB';
+
+        $pdf = Pdf::loadView('admin.export.pasien-pdf', compact('pasiens', 'tanggalCetak'))
+            ->setPaper('a4', 'landscape');
+
+        return $pdf->download('data-pasien-' . now()->format('Y-m-d') . '.pdf');
     }
 }

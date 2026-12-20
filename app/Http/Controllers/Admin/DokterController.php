@@ -2,11 +2,15 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Exports\DokterExport;
 use App\Http\Controllers\Controller;
 use App\Models\Poli;
 use App\Models\User;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Maatwebsite\Excel\Facades\Excel;
 
 class DokterController extends Controller
 {
@@ -95,5 +99,28 @@ class DokterController extends Controller
         return redirect()->route('dokter.index')
             ->with('message', 'Data Dokter Berhasil dihapus')
             ->with('type', 'success');
+    }
+
+    /**
+     * Mengekspor seluruh data dokter ke file Excel (.xlsx).
+     */
+    public function exportExcel()
+    {
+        $filename = 'data-dokter-' . now()->format('Y-m-d') . '.xlsx';
+        return Excel::download(new DokterExport, $filename);
+    }
+
+    /**
+     * Mengekspor seluruh data dokter ke file PDF (A4 landscape).
+     */
+    public function exportPdf()
+    {
+        $dokters = User::where('role', 'dokter')->with('poli')->orderBy('nama')->get();
+        $tanggalCetak = Carbon::now()->locale('id')->translatedFormat('d F Y H:i') . ' WIB';
+
+        $pdf = Pdf::loadView('admin.export.dokter-pdf', compact('dokters', 'tanggalCetak'))
+            ->setPaper('a4', 'landscape');
+
+        return $pdf->download('data-dokter-' . now()->format('Y-m-d') . '.pdf');
     }
 }
