@@ -30,8 +30,10 @@
                         @foreach ($obats as $obat)
                             <option value="{{ $obat->id }}"
                                 data-nama="{{ $obat->nama_obat }}"
-                                data-harga="{{ $obat->harga }}">
-                                {{ $obat->nama_obat }} - Rp{{ number_format($obat->harga) }}
+                                data-harga="{{ $obat->harga }}"
+                                data-stok="{{ $obat->stok }}"
+                                {{ $obat->stok < 1 ? 'disabled' : '' }}>
+                                {{ $obat->nama_obat }} - Rp{{ number_format($obat->harga) }} ({{ $obat->stok < 1 ? 'Habis' : 'Stok: ' . $obat->stok }})
                             </option>
                         @endforeach
                     </select>
@@ -100,8 +102,9 @@
             const id = selectedOption.value;
             const nama = selectedOption.dataset.nama;
             const harga = parseInt(selectedOption.dataset.harga || 0);
+            const stok = parseInt(selectedOption.dataset.stok || 0);
 
-            if (!id || daftarObat.some(o => o.id == id)) return;
+            if (!id || stok < 1 || daftarObat.some(o => o.id == id)) return;
 
             daftarObat.push({ id, nama, harga });
             renderObat();

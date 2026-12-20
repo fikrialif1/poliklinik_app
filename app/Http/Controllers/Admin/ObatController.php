@@ -25,12 +25,18 @@ class ObatController extends Controller
             'nama_obat' => 'required|string|max:255',
             'kemasan' => 'required|string',
             'harga' => 'required|integer',
+            'stok' => 'required|integer|min:0',
+        ], [
+            'stok.required' => 'Stok obat wajib diisi.',
+            'stok.integer' => 'Stok obat harus berupa angka bulat.',
+            'stok.min' => 'Stok obat tidak boleh kurang dari 0.',
         ]);
 
         Obat::create([
             'nama_obat' => $request->nama_obat,
             'kemasan' => $request->kemasan,
-            'harga' => $request->harga
+            'harga' => $request->harga,
+            'stok' => $request->stok,
         ]);
 
         return redirect()
@@ -52,13 +58,19 @@ public function update(Request $request, string $id)
             'nama_obat' => 'required|string',
             'kemasan' => 'nullable|string',
             'harga' => 'required|integer',
+            'stok' => 'required|integer|min:0',
+        ], [
+            'stok.required' => 'Stok obat wajib diisi.',
+            'stok.integer' => 'Stok obat harus berupa angka bulat.',
+            'stok.min' => 'Stok obat tidak boleh kurang dari 0.',
         ]);
 
         $obat = Obat::findOrFail($id);
         $obat->update([
             'nama_obat' => $request->nama_obat,
             'kemasan' => $request->kemasan,
-            'harga' => $request->harga
+            'harga' => $request->harga,
+            'stok' => $request->stok,
         ]);
 
         return redirect()
