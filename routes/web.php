@@ -11,6 +11,7 @@ use App\Http\Controllers\Dokter\JadwalPeriksaController;
 use App\Http\Controllers\Dokter\PeriksaPasienController;
 use App\Http\Controllers\Dokter\RiwayatPasienController;
 use App\Http\Controllers\Pasien\PoliController;
+use App\Http\Controllers\Pasien\RiwayatPoliController;
 
 
 
@@ -32,8 +33,18 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     })->name('admin.dashboard');
 
     Route::resource('polis', AdminPoliController::class);
+
+    // Export data khusus Admin (didaftarkan sebelum resource agar tidak bentrok dengan parameter {id})
+    Route::get('dokter/export/excel', [DokterController::class, 'exportExcel'])->name('admin.dokter.export.excel');
+    Route::get('dokter/export/pdf', [DokterController::class, 'exportPdf'])->name('admin.dokter.export.pdf');
     Route::resource('dokter', DokterController::class);
+
+    Route::get('pasien/export/excel', [PasienController::class, 'exportExcel'])->name('admin.pasien.export.excel');
+    Route::get('pasien/export/pdf', [PasienController::class, 'exportPdf'])->name('admin.pasien.export.pdf');
     Route::resource('pasien', PasienController::class);
+
+    Route::get('obat/export/excel', [ObatController::class, 'exportExcel'])->name('admin.obat.export.excel');
+    Route::get('obat/export/pdf', [ObatController::class, 'exportPdf'])->name('admin.obat.export.pdf');
     Route::resource('obat', ObatController::class);
 });
 
@@ -62,4 +73,9 @@ Route::middleware(['auth', 'role:pasien'])->prefix('pasien')->group(function () 
 
     Route::post('/daftar', [PoliController::class, 'submit'])
         ->name('pasien.daftar.submit');
+
+    Route::get('/riwayat', [RiwayatPoliController::class, 'index'])
+        ->name('pasien.riwayat.index');
+    Route::get('/riwayat/{id}', [RiwayatPoliController::class, 'show'])
+        ->name('pasien.riwayat.show');
 });
