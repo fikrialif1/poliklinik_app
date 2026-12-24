@@ -133,7 +133,7 @@
                             Password <span class="text-red-500">*</span>
                         </span>
                     </label>
-                    <input type="password" name="password" placeholder="Minimal 8 karakter..." class="input input-bordered border-2 rounded-lg p-2 w-full
+                    <input type="password" name="password" placeholder="Minimal 6 karakter..." class="input input-bordered border-2 rounded-lg p-2 w-full
                                   focus:ring-2 focus:ring-primary
                                   @error('password') input-error @enderror" required>
                     @error('password')

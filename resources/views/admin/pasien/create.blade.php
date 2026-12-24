@@ -99,7 +99,7 @@
                     <label class="block text-sm font-semibold text-slate-700 mb-1">
                         Password <span class="text-red-500">*</span>
                     </label>
-                    <input type="password" name="password" placeholder="Minimal 8 karakter..." class="w-full border-2 rounded-lg p-2
+                    <input type="password" name="password" placeholder="Minimal 6 karakter..." class="w-full border-2 rounded-lg p-2
                                   focus:border-primary focus:outline-none
                                   @error('password') border-red-500 @enderror" required>
                     @error('password')
